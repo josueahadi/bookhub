@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./src/config/db');
@@ -14,6 +14,7 @@ connectDB();
 // Middleware
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: false })); // Express 5 default
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -23,9 +24,9 @@ app.use('/api/books', bookRoutes);
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 // 404
-app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
+app.use((req, res) => res.status(404).json({ message: `Route ${req.path} not found.` }));
 
-// Global error handler
+// Global error handler (must be last)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
