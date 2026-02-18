@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useCallback, type ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { AuthContext } from '@/context/AuthContext';
 import { loginApi, registerApi } from '@/api/auth.api';
@@ -24,23 +24,15 @@ const getStoredUser = (): { user: User; token: string } | null => {
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const stored = getStoredUser();
-  const [user, setUser] = useState<User | null>(stored?.user ?? null);
-  const [token, setToken] = useState<string | null>(stored?.token ?? null);
+  const [user, setUser] = useState<User | null>(() => getStoredUser()?.user ?? null);
+  const [token, setToken] = useState<string | null>(() => getStoredUser()?.token ?? null);
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  }, [token]);
 
   const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
     try {
       const res = await loginApi(email, password);
+      localStorage.setItem(TOKEN_KEY, res.data.token);
       setUser(res.data.user);
       setToken(res.data.token);
     } finally {
@@ -52,6 +44,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     try {
       const res = await registerApi(name, email, password);
+      localStorage.setItem(TOKEN_KEY, res.data.token);
       setUser(res.data.user);
       setToken(res.data.token);
     } finally {
@@ -60,6 +53,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
     setToken(null);
   }, []);
