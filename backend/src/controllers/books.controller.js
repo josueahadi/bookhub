@@ -56,7 +56,10 @@ const getAllBooks = async (req, res) => {
   const skip = (pageNum - 1) * limitNum;
 
   const [books, total] = await Promise.all([
-    Book.find(query).sort({ [sortField]: sortDir }).skip(skip).limit(limitNum),
+    Book.find(query)
+      .sort({ [sortField]: sortDir })
+      .skip(skip)
+      .limit(limitNum),
     Book.countDocuments(query),
   ]);
 

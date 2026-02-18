@@ -23,7 +23,8 @@ const books = [
     title: 'The Great Gatsby',
     author: 'F. Scott Fitzgerald',
     genre: ['Fiction', 'Classic'],
-    description: 'A story of the fabulously wealthy Jay Gatsby and his love for Daisy Buchanan set in the Jazz Age.',
+    description:
+      'A story of the fabulously wealthy Jay Gatsby and his love for Daisy Buchanan set in the Jazz Age.',
     coverImage: 'https://covers.openlibrary.org/b/id/8432472-L.jpg',
     publishedDate: new Date('1925-04-10'),
     rating: 4.1,
@@ -59,10 +60,11 @@ const books = [
     language: 'English',
   },
   {
-    title: 'Harry Potter and the Philosopher\'s Stone',
+    title: "Harry Potter and the Philosopher's Stone",
     author: 'J.K. Rowling',
     genre: ['Fantasy', 'Fiction', 'Young Adult'],
-    description: 'A young boy discovers he is a wizard and begins his education at Hogwarts School of Witchcraft and Wizardry.',
+    description:
+      'A young boy discovers he is a wizard and begins his education at Hogwarts School of Witchcraft and Wizardry.',
     coverImage: 'https://covers.openlibrary.org/b/id/8228728-L.jpg',
     publishedDate: new Date('1997-06-26'),
     rating: 4.9,
@@ -75,7 +77,8 @@ const books = [
     title: 'The Alchemist',
     author: 'Paulo Coelho',
     genre: ['Fiction', 'Philosophy', 'Self-Help'],
-    description: 'A philosophical novel about a young Andalusian shepherd on a journey to find treasure.',
+    description:
+      'A philosophical novel about a young Andalusian shepherd on a journey to find treasure.',
     coverImage: 'https://covers.openlibrary.org/b/id/8091016-L.jpg',
     publishedDate: new Date('1988-01-01'),
     rating: 4.3,
@@ -88,7 +91,8 @@ const books = [
     title: 'Sapiens: A Brief History of Humankind',
     author: 'Yuval Noah Harari',
     genre: ['Non-Fiction', 'History', 'Science'],
-    description: 'A sweeping narrative of humanity\'s creation and evolution, from the Stone Age to the modern era.',
+    description:
+      "A sweeping narrative of humanity's creation and evolution, from the Stone Age to the modern era.",
     coverImage: 'https://covers.openlibrary.org/b/id/8571427-L.jpg',
     publishedDate: new Date('2011-01-01'),
     rating: 4.5,
@@ -101,7 +105,8 @@ const books = [
     title: 'The Hobbit',
     author: 'J.R.R. Tolkien',
     genre: ['Fantasy', 'Fiction', 'Adventure'],
-    description: 'Bilbo Baggins, a hobbit, embarks on an unexpected journey with a wizard and thirteen dwarves.',
+    description:
+      'Bilbo Baggins, a hobbit, embarks on an unexpected journey with a wizard and thirteen dwarves.',
     coverImage: 'https://covers.openlibrary.org/b/id/6979861-L.jpg',
     publishedDate: new Date('1937-09-21'),
     rating: 4.7,
@@ -114,7 +119,8 @@ const books = [
     title: 'Atomic Habits',
     author: 'James Clear',
     genre: ['Self-Help', 'Non-Fiction', 'Psychology'],
-    description: 'A proven framework for building good habits and breaking bad ones through tiny changes.',
+    description:
+      'A proven framework for building good habits and breaking bad ones through tiny changes.',
     coverImage: 'https://covers.openlibrary.org/b/id/10521270-L.jpg',
     publishedDate: new Date('2018-10-16'),
     rating: 4.8,
@@ -127,7 +133,8 @@ const books = [
     title: 'The Da Vinci Code',
     author: 'Dan Brown',
     genre: ['Mystery', 'Thriller', 'Fiction'],
-    description: 'A murder in the Louvre Museum leads to a battle between the Priory of Sion and Opus Dei.',
+    description:
+      'A murder in the Louvre Museum leads to a battle between the Priory of Sion and Opus Dei.',
     coverImage: 'https://covers.openlibrary.org/b/id/8431418-L.jpg',
     publishedDate: new Date('2003-03-18'),
     rating: 3.9,
@@ -140,7 +147,8 @@ const books = [
     title: 'Pride and Prejudice',
     author: 'Jane Austen',
     genre: ['Fiction', 'Classic', 'Romance'],
-    description: 'The story of Elizabeth Bennet as she deals with issues of manners, upbringing, morality, and marriage.',
+    description:
+      'The story of Elizabeth Bennet as she deals with issues of manners, upbringing, morality, and marriage.',
     coverImage: 'https://covers.openlibrary.org/b/id/8739161-L.jpg',
     publishedDate: new Date('1813-01-28'),
     rating: 4.6,
@@ -153,7 +161,8 @@ const books = [
     title: 'Dune',
     author: 'Frank Herbert',
     genre: ['Science Fiction', 'Fantasy', 'Fiction'],
-    description: 'Set in the distant future, a noble family takes control of the desert planet Arrakis.',
+    description:
+      'Set in the distant future, a noble family takes control of the desert planet Arrakis.',
     coverImage: 'https://covers.openlibrary.org/b/id/8743773-L.jpg',
     publishedDate: new Date('1965-08-01'),
     rating: 4.6,
@@ -166,7 +175,8 @@ const books = [
     title: 'The Lean Startup',
     author: 'Eric Ries',
     genre: ['Non-Fiction', 'Business', 'Technology'],
-    description: 'How entrepreneurs use continuous innovation to create radically successful businesses.',
+    description:
+      'How entrepreneurs use continuous innovation to create radically successful businesses.',
     coverImage: 'https://covers.openlibrary.org/b/id/8739677-L.jpg',
     publishedDate: new Date('2011-09-13'),
     rating: 4.1,
@@ -192,7 +202,8 @@ const books = [
     title: 'The Hunger Games',
     author: 'Suzanne Collins',
     genre: ['Fiction', 'Dystopia', 'Young Adult'],
-    description: 'In a dystopian future, teenagers are forced to compete in a televised death match.',
+    description:
+      'In a dystopian future, teenagers are forced to compete in a televised death match.',
     coverImage: 'https://covers.openlibrary.org/b/id/7983261-L.jpg',
     publishedDate: new Date('2008-09-14'),
     rating: 4.5,
@@ -205,7 +216,8 @@ const books = [
     title: 'Educated',
     author: 'Tara Westover',
     genre: ['Non-Fiction', 'Biography', 'Memoir'],
-    description: 'A memoir about a woman who grows up in a survivalist family and goes on to earn a PhD from Cambridge.',
+    description:
+      'A memoir about a woman who grows up in a survivalist family and goes on to earn a PhD from Cambridge.',
     coverImage: 'https://covers.openlibrary.org/b/id/8739707-L.jpg',
     publishedDate: new Date('2018-02-20'),
     rating: 4.7,
@@ -218,7 +230,8 @@ const books = [
     title: 'The Midnight Library',
     author: 'Matt Haig',
     genre: ['Fiction', 'Fantasy', 'Philosophy'],
-    description: 'Between life and death there is a library, and within that library the shelves go on forever.',
+    description:
+      'Between life and death there is a library, and within that library the shelves go on forever.',
     coverImage: 'https://covers.openlibrary.org/b/id/10361120-L.jpg',
     publishedDate: new Date('2020-09-29'),
     rating: 4.2,
@@ -231,7 +244,8 @@ const books = [
     title: 'Clean Code',
     author: 'Robert C. Martin',
     genre: ['Technology', 'Non-Fiction', 'Programming'],
-    description: 'A handbook of agile software craftsmanship covering best practices for writing clean, maintainable code.',
+    description:
+      'A handbook of agile software craftsmanship covering best practices for writing clean, maintainable code.',
     coverImage: 'https://covers.openlibrary.org/b/id/8739731-L.jpg',
     publishedDate: new Date('2008-08-01'),
     rating: 4.4,
@@ -244,7 +258,8 @@ const books = [
     title: 'The Subtle Art of Not Giving a F*ck',
     author: 'Mark Manson',
     genre: ['Self-Help', 'Non-Fiction', 'Psychology'],
-    description: 'A counterintuitive approach to living a good life by choosing what to care about.',
+    description:
+      'A counterintuitive approach to living a good life by choosing what to care about.',
     coverImage: 'https://covers.openlibrary.org/b/id/8739721-L.jpg',
     publishedDate: new Date('2016-09-13'),
     rating: 4.0,
@@ -257,7 +272,7 @@ const books = [
     title: 'Gone Girl',
     author: 'Gillian Flynn',
     genre: ['Mystery', 'Thriller', 'Fiction'],
-    description: 'On their fifth wedding anniversary, Nick Dunne\'s wife Amy disappears.',
+    description: "On their fifth wedding anniversary, Nick Dunne's wife Amy disappears.",
     coverImage: 'https://covers.openlibrary.org/b/id/8739741-L.jpg',
     publishedDate: new Date('2012-06-05'),
     rating: 4.1,
