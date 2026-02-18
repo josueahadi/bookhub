@@ -22,15 +22,18 @@ const getInsights = async (req, res) => {
   ]);
 
   res.json({
-    totalReads: totalReadsResult[0]?.total ?? 0,
-    top5MostRead: top5,
-    bottom5LeastRead: bottom5,
-    recentlyAdded,
-    readCountPerBook: readCountPerBook.map((b) => ({
-      bookId: b._id,
-      title: b.title,
-      readCount: b.readCount,
-    })),
+    success: true,
+    data: {
+      totalReads: totalReadsResult[0]?.total ?? 0,
+      top5MostRead: top5,
+      bottom5LeastRead: bottom5,
+      recentlyAdded,
+      readCountPerBook: readCountPerBook.map((b) => ({
+        bookId: b._id,
+        title: b.title,
+        readCount: b.readCount,
+      })),
+    },
   });
 };
 

@@ -21,10 +21,12 @@ app.use('/api/auth', authRoutes);
 app.use('/api/books', bookRoutes);
 
 // Health check
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok' }));
 
 // 404
-app.use((req, res) => res.status(404).json({ message: `Route ${req.path} not found.` }));
+app.use((req, res) =>
+  res.status(404).json({ success: false, message: `Route ${req.path} not found.` })
+);
 
 // Global error handler (must be last)
 app.use(errorHandler);

@@ -64,6 +64,7 @@ const getAllBooks = async (req, res) => {
   ]);
 
   res.json({
+    success: true,
     data: books,
     page: pageNum,
     limit: limitNum,
@@ -80,15 +81,15 @@ const getBookById = async (req, res) => {
   );
 
   if (!book) {
-    return res.status(404).json({ message: 'Book not found.' });
+    return res.status(404).json({ success: false, message: 'Book not found.' });
   }
 
-  res.json(book);
+  res.json({ success: true, data: book });
 };
 
 const createBook = async (req, res) => {
   const book = await Book.create(req.body);
-  res.status(201).json(book);
+  res.status(201).json({ success: true, message: 'Book created successfully.', data: book });
 };
 
 const updateBook = async (req, res) => {
@@ -99,20 +100,20 @@ const updateBook = async (req, res) => {
   );
 
   if (!book) {
-    return res.status(404).json({ message: 'Book not found.' });
+    return res.status(404).json({ success: false, message: 'Book not found.' });
   }
 
-  res.json(book);
+  res.json({ success: true, message: 'Book updated successfully.', data: book });
 };
 
 const deleteBook = async (req, res) => {
   const book = await Book.findByIdAndDelete(req.params.id);
 
   if (!book) {
-    return res.status(404).json({ message: 'Book not found.' });
+    return res.status(404).json({ success: false, message: 'Book not found.' });
   }
 
-  res.json({ message: 'Book deleted successfully.' });
+  res.json({ success: true, message: 'Book deleted successfully.' });
 };
 
 module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };

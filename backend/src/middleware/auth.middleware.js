@@ -4,7 +4,9 @@ const verifyToken = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'No token provided. Authorization denied.' });
+    return res
+      .status(401)
+      .json({ success: false, message: 'No token provided. Authorization denied.' });
   }
 
   const token = authHeader.split(' ')[1];
