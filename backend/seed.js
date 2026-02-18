@@ -5,8 +5,101 @@ const User = require('./src/models/User');
 const Book = require('./src/models/Book');
 
 const WIKIPEDIA_API = 'https://en.wikipedia.org/api/rest_v1';
+const OPEN_LIBRARY_API = 'https://openlibrary.org';
+const GOOGLE_BOOKS_API = 'https://www.googleapis.com/books/v1';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const fetchBookDetailsFromOpenLibrary = async (title, author, isbn) => {
+  try {
+    let searchUrl = `${OPEN_LIBRARY_API}/search.json?`;
+
+    if (isbn) {
+      searchUrl += `isbn=${isbn}`;
+    } else {
+      searchUrl += `title=${encodeURIComponent(title)}&author=${encodeURIComponent(author)}`;
+    }
+
+    const response = await axios.get(searchUrl, {
+      timeout: 5000,
+      headers: { 'User-Agent': 'BookHub-Seed-Script/1.0' },
+    });
+
+    if (response.data?.docs?.length > 0) {
+      const book = response.data.docs[0];
+      const details = {
+        description: book.first_sentence?.[0] || book.description || null,
+        pages: book.number_of_pages_median || book.number_of_pages || null,
+        language: book.language?.[0] || null,
+        isbn: book.isbn?.[0] || book.isbn_13?.[0] || null,
+      };
+
+      if (details.description || details.pages || details.language || details.isbn) {
+        return details;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const fetchBookDetailsFromGoogleBooks = async (title, author, isbn) => {
+  try {
+    let searchQuery = `intitle:${encodeURIComponent(title)}`;
+    if (author) {
+      searchQuery += `+inauthor:${encodeURIComponent(author)}`;
+    }
+    if (isbn) {
+      searchQuery = `isbn:${isbn}`;
+    }
+
+    const response = await axios.get(`${GOOGLE_BOOKS_API}/volumes?q=${searchQuery}&maxResults=1`, {
+      timeout: 5000,
+      headers: { 'User-Agent': 'BookHub-Seed-Script/1.0' },
+    });
+
+    if (response.data?.items?.length > 0) {
+      const volume = response.data.items[0].volumeInfo;
+      const details = {
+        description: volume.description || null,
+        pages: volume.pageCount || null,
+        language: volume.language || null,
+        isbn:
+          volume.industryIdentifiers?.find((id) => id.type === 'ISBN_13')?.identifier ||
+          volume.industryIdentifiers?.find((id) => id.type === 'ISBN_10')?.identifier ||
+          null,
+        rating: volume.averageRating ? volume.averageRating.toFixed(1) : null,
+        ratingCount: volume.ratingsCount || null,
+      };
+
+      if (details.description || details.pages || details.language || details.isbn) {
+        return details;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const fetchBookDetailsFromWikipedia = async (title) => {
+  try {
+    const response = await axios.get(`${WIKIPEDIA_API}/page/summary/${encodeURIComponent(title)}`, {
+      timeout: 5000,
+      headers: { 'User-Agent': 'BookHub-Seed-Script/1.0' },
+    });
+
+    if (response.data?.extract) {
+      const extract = response.data.extract;
+      const description = extract.length > 500 ? extract.substring(0, 500) + '...' : extract;
+      return { description };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
 
 const fetchWikipediaCoverImage = async (title, author) => {
   const searchVariants = [title, `${title} (novel)`, `${title} (book)`, `${author} ${title}`];
@@ -82,23 +175,107 @@ const fetchWikipediaCoverImage = async (title, author) => {
   return null;
 };
 
-const fetchBookCoverWithFallback = async (book, index, total) => {
-  console.log(`[${index + 1}/${total}] Processing: ${book.title} by ${book.author}`);
+const enrichBookData = async (book, index, total) => {
+  console.log(`[${index + 1}/${total}] Enriching: ${book.title} by ${book.author}`);
+
+  const enriched = { ...book };
+  let foundDetails = false;
+
+  await delay(300);
+
+  const googleDetails = await fetchBookDetailsFromGoogleBooks(book.title, book.author, book.isbn);
+  if (googleDetails) {
+    if (googleDetails.description && !enriched.description) {
+      enriched.description = googleDetails.description.substring(0, 1000);
+      foundDetails = true;
+      console.log(`  ✓ Got description from Google Books`);
+    }
+    if (googleDetails.pages && !enriched.pages) {
+      enriched.pages = googleDetails.pages;
+      foundDetails = true;
+      console.log(`  ✓ Got pages: ${googleDetails.pages}`);
+    }
+    if (googleDetails.language && !enriched.language) {
+      enriched.language = googleDetails.language === 'en' ? 'English' : googleDetails.language;
+      foundDetails = true;
+      console.log(`  ✓ Got language: ${enriched.language}`);
+    }
+    if (googleDetails.isbn && !enriched.isbn) {
+      enriched.isbn = googleDetails.isbn;
+      foundDetails = true;
+      console.log(`  ✓ Got ISBN: ${googleDetails.isbn}`);
+    }
+    if (googleDetails.rating && !enriched.rating) {
+      enriched.rating = parseFloat(googleDetails.rating);
+      foundDetails = true;
+      console.log(`  ✓ Got rating: ${enriched.rating}`);
+    }
+  }
+
+  await delay(300);
+
+  if (!foundDetails || !enriched.description || !enriched.pages) {
+    const openLibDetails = await fetchBookDetailsFromOpenLibrary(
+      book.title,
+      book.author,
+      book.isbn
+    );
+    if (openLibDetails) {
+      if (openLibDetails.description && !enriched.description) {
+        enriched.description =
+          typeof openLibDetails.description === 'string'
+            ? openLibDetails.description.substring(0, 1000)
+            : openLibDetails.description.value?.substring(0, 1000) || '';
+        console.log(`  ✓ Got description from Open Library`);
+      }
+      if (openLibDetails.pages && !enriched.pages) {
+        enriched.pages = openLibDetails.pages;
+        console.log(`  ✓ Got pages: ${openLibDetails.pages}`);
+      }
+      if (openLibDetails.language && !enriched.language) {
+        const langMap = {
+          eng: 'English',
+          spa: 'Spanish',
+          fre: 'French',
+          ger: 'German',
+        };
+        enriched.language = langMap[openLibDetails.language] || openLibDetails.language;
+        console.log(`  ✓ Got language: ${enriched.language}`);
+      }
+      if (openLibDetails.isbn && !enriched.isbn) {
+        enriched.isbn = openLibDetails.isbn;
+        console.log(`  ✓ Got ISBN: ${openLibDetails.isbn}`);
+      }
+    }
+  }
+
+  await delay(300);
+
+  if (!enriched.description) {
+    const wikiDetails = await fetchBookDetailsFromWikipedia(book.title);
+    if (wikiDetails?.description) {
+      enriched.description = wikiDetails.description;
+      console.log(`  ✓ Got description from Wikipedia`);
+    }
+  }
+
+  await delay(300);
 
   if (book.coverImage && book.coverImage.includes('wikimedia.org')) {
     console.log(`  ✓ Already has Wikipedia image, skipping...`);
-    return book.coverImage;
+    enriched.coverImage = book.coverImage;
+  } else {
+    const wikipediaImage = await fetchWikipediaCoverImage(book.title, book.author);
+    if (wikipediaImage) {
+      enriched.coverImage = wikipediaImage;
+      console.log(`  ✓ Got cover image from Wikipedia`);
+    } else {
+      enriched.coverImage = book.coverImage || '';
+      console.log(`  → Using fallback image: ${book.coverImage || 'none'}`);
+    }
   }
 
-  const wikipediaImage = await fetchWikipediaCoverImage(book.title, book.author);
-
-  if (wikipediaImage) {
-    await delay(500);
-    return wikipediaImage;
-  }
-
-  console.log(`  → Using fallback image: ${book.coverImage || 'none'}`);
-  return book.coverImage || '';
+  return enriched;
 };
 
 const users = [
@@ -688,20 +865,28 @@ const seed = async () => {
   console.log('  - michael@bookhub.com / password123 (user)');
   console.log('  - emma@bookhub.com / password123 (user)');
 
-  // Fetch Wikipedia cover images for books
-  console.log('\n📚 Fetching book cover images from Wikipedia...\n');
-  const booksWithCovers = await Promise.all(
-    books.map(async (book, index) => {
-      const coverImage = await fetchBookCoverWithFallback(book, index, books.length);
-      return { ...book, coverImage };
-    })
-  );
+  // Enrich book data with details from multiple APIs
+  console.log('\nEnriching book data from multiple sources...\n');
+  console.log('  Sources: Google Books API, Open Library API, Wikipedia API\n');
 
-  console.log('\nSeeding books with updated cover images...\n');
+  const enrichedBooks = [];
+  for (let i = 0; i < books.length; i++) {
+    const enriched = await enrichBookData(books[i], i, books.length);
+    enrichedBooks.push(enriched);
+    await delay(500);
+  }
+
+  console.log('\nSeeding enriched books...\n');
 
   // Seed books
-  await Book.insertMany(booksWithCovers);
-  console.log(`\nSeeded ${booksWithCovers.length} books with Wikipedia cover images.`);
+  await Book.insertMany(enrichedBooks);
+  console.log(`\nSeeded ${enrichedBooks.length} books with enriched data:`);
+  console.log('   - Cover images from Wikipedia');
+  console.log('   - Descriptions from Google Books / Open Library / Wikipedia');
+  console.log('   - ISBN numbers from Google Books / Open Library');
+  console.log('   - Page counts from Google Books / Open Library');
+  console.log('   - Language information from Google Books / Open Library');
+  console.log('   - Ratings from Google Books (where available)');
 
   await mongoose.disconnect();
   console.log('Done. Database seeded successfully.');
