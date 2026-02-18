@@ -76,7 +76,7 @@ const getBookById = async (req, res) => {
   const book = await Book.findByIdAndUpdate(
     req.params.id,
     { $inc: { readCount: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!book) {
@@ -95,7 +95,7 @@ const updateBook = async (req, res) => {
   const book = await Book.findByIdAndUpdate(
     req.params.id,
     { ...req.body, updatedAt: Date.now() },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!book) {
