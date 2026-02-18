@@ -30,10 +30,7 @@ const uiSlice = createSlice({
     setFilterPanelOpen(state, action: PayloadAction<boolean>) {
       state.isFilterPanelOpen = action.payload;
     },
-    showSnackbar(
-      state,
-      action: PayloadAction<{ message: string; severity?: SnackbarSeverity }>
-    ) {
+    showSnackbar(state, action: PayloadAction<{ message: string; severity?: SnackbarSeverity }>) {
       state.snackbar.open = true;
       state.snackbar.message = action.payload.message;
       state.snackbar.severity = action.payload.severity ?? 'info';
