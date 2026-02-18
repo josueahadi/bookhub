@@ -48,7 +48,7 @@ const Navbar = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {isAdmin() && (
               <Button color="inherit" component={RouterLink} to="/admin">
-                Admin
+                Admin Panel
               </Button>
             )}
 

@@ -107,13 +107,15 @@ const HomePage = () => {
                 </Typography>
               )}
               <BookGrid books={books} loading={loading} />
-              {!loading && <Pagination page={page} totalPages={totalPages} />}
+              {!loading && (
+                <Box sx={{ mt: 4, mb: 6 }}>
+                  <Pagination page={page} totalPages={totalPages} />
+                </Box>
+              )}
             </>
           )}
         </Box>
       </Box>
-
-      <FilterPanel />
     </Container>
   );
 };
