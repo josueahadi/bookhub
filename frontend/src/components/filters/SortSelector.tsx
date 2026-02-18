@@ -13,16 +13,7 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { setSortBy, setSortOrder } from '@/store/slices/filterSlice';
 import type { SelectChangeEvent } from '@mui/material';
-
-const SORT_OPTIONS = [
-  { value: 'createdAt', label: 'Date Added' },
-  { value: 'publishedDate', label: 'Published Date' },
-  { value: 'rating', label: 'Rating' },
-  { value: 'readCount', label: 'Most Read' },
-  { value: 'title', label: 'Title' },
-] as const;
-
-type SortByValue = (typeof SORT_OPTIONS)[number]['value'];
+import { SORT_OPTIONS, type SortByValue } from '@/constants';
 
 const SortSelector = () => {
   const dispatch = useAppDispatch();

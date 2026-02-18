@@ -1,31 +1,7 @@
 import { Box, Chip, Typography } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleGenre } from '@/store/slices/filterSlice';
-
-const GENRES = [
-  'Fiction',
-  'Non-Fiction',
-  'Fantasy',
-  'Science Fiction',
-  'Mystery',
-  'Thriller',
-  'Romance',
-  'Biography',
-  'Memoir',
-  'History',
-  'Science',
-  'Psychology',
-  'Self-Help',
-  'Business',
-  'Technology',
-  'Philosophy',
-  'Classic',
-  'Drama',
-  'Adventure',
-  'Young Adult',
-  'Dystopia',
-  'Programming',
-];
+import { GENRES } from '@/constants';
 
 const GenreFilter = () => {
   const dispatch = useAppDispatch();

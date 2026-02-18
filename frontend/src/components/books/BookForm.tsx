@@ -13,33 +13,7 @@ import {
   TextField,
 } from '@mui/material';
 import type { Book, BookFormData } from '@/types';
-
-const GENRES = [
-  'Fiction',
-  'Non-Fiction',
-  'Science Fiction',
-  'Fantasy',
-  'Mystery',
-  'Thriller',
-  'Romance',
-  'Horror',
-  'Biography',
-  'History',
-  'Self-Help',
-  'Psychology',
-  'Philosophy',
-  'Science',
-  'Technology',
-  'Business',
-  'Economics',
-  'Travel',
-  'Poetry',
-  'Children',
-  'Young Adult',
-  'Graphic Novel',
-];
-
-const LANGUAGES = ['English', 'French', 'Spanish', 'German', 'Arabic', 'Chinese', 'Japanese'];
+import { GENRES, LANGUAGES } from '@/constants';
 
 const EMPTY_FORM: BookFormData = {
   title: '',
