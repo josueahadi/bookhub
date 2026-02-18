@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { Chip, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import type { Book } from '@/types';
 
@@ -6,6 +7,8 @@ interface RecentBooksTableProps {
 }
 
 const RecentBooksTable = ({ books }: RecentBooksTableProps) => {
+  const navigate = useNavigate();
+
   if (!books.length) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -27,7 +30,15 @@ const RecentBooksTable = ({ books }: RecentBooksTableProps) => {
       </TableHead>
       <TableBody>
         {books.map((book) => (
-          <TableRow key={book._id} hover sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+          <TableRow
+            key={book._id}
+            hover
+            onClick={() => navigate(`/books/${book._id}`)}
+            sx={{
+              cursor: 'pointer',
+              '&:hover': { bgcolor: 'action.hover' },
+            }}
+          >
             <TableCell sx={{ py: 1.5 }}>
               <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: 200 }}>
                 {book.title}
