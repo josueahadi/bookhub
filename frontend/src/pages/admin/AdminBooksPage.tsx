@@ -102,53 +102,67 @@ const AdminBooksPage = () => {
       {error && <ErrorMessage message={error} />}
 
       {!loading && !error && (
-        <TableContainer component={Paper} elevation={2}>
-          <Table>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 2,
+            maxHeight: 'calc(100vh - 280px)',
+          }}
+        >
+          <Table stickyHeader size="medium">
             <TableHead>
               <TableRow>
-                <TableCell>
-                  <strong>Title</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Title
                 </TableCell>
-                <TableCell>
-                  <strong>Author</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Author
                 </TableCell>
-                <TableCell>
-                  <strong>Genre</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Genre
                 </TableCell>
-                <TableCell>
-                  <strong>Rating</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Rating
                 </TableCell>
-                <TableCell>
-                  <strong>Reads</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Reads
                 </TableCell>
-                <TableCell>
-                  <strong>Published</strong>
+                <TableCell sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}>
+                  Published
                 </TableCell>
-                <TableCell align="right">
-                  <strong>Actions</strong>
+                <TableCell
+                  align="right"
+                  sx={{ py: 2, fontWeight: 700, bgcolor: 'background.paper' }}
+                >
+                  Actions
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {books.map((book) => (
-                <TableRow key={book._id} hover>
-                  <TableCell>
+                <TableRow key={book._id} hover sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+                  <TableCell sx={{ py: 1.75 }}>
                     <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: 200 }}>
                       {book.title}
                     </Typography>
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={{ py: 1.75 }}>
                     <Typography variant="body2" noWrap sx={{ maxWidth: 150 }}>
                       {book.author}
                     </Typography>
                   </TableCell>
-                  <TableCell>{book.genre.join(', ')}</TableCell>
-                  <TableCell>{book.rating.toFixed(1)}</TableCell>
-                  <TableCell>{book.readCount.toLocaleString()}</TableCell>
-                  <TableCell>{new Date(book.publishedDate).getFullYear()}</TableCell>
-                  <TableCell align="right">
+                  <TableCell sx={{ py: 1.75 }}>{book.genre.join(', ')}</TableCell>
+                  <TableCell sx={{ py: 1.75 }}>{book.rating.toFixed(1)}</TableCell>
+                  <TableCell sx={{ py: 1.75 }}>{book.readCount.toLocaleString()}</TableCell>
+                  <TableCell sx={{ py: 1.75 }}>
+                    {new Date(book.publishedDate).getFullYear()}
+                  </TableCell>
+                  <TableCell align="right" sx={{ py: 1.75 }}>
                     <Tooltip title="Edit">
-                      <IconButton size="small" onClick={() => openEdit(book)}>
+                      <IconButton size="small" onClick={() => openEdit(book)} sx={{ mr: 0.5 }}>
                         <EditIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
@@ -162,10 +176,8 @@ const AdminBooksPage = () => {
               ))}
               {books.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} align="center">
-                    <Typography color="text.secondary" py={3}>
-                      No books found.
-                    </Typography>
+                  <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
+                    <Typography color="text.secondary">No books found.</Typography>
                   </TableCell>
                 </TableRow>
               )}

@@ -9,7 +9,6 @@ import {
   Rating,
   Typography,
 } from '@mui/material';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
 import type { Book } from '@/types';
 
 interface BookCardProps {
@@ -19,8 +18,18 @@ interface BookCardProps {
 const BookCard = ({ book }: BookCardProps) => {
   const navigate = useNavigate();
 
+  const initial = book.title?.charAt(0)?.toUpperCase() || '?';
+
   return (
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        '&:hover': { transform: 'translateY(-4px)' },
+        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+      }}
+    >
       <CardActionArea onClick={() => navigate(`/books/${book._id}`)} sx={{ flex: 1 }}>
         {book.coverImage ? (
           <CardMedia
@@ -34,11 +43,21 @@ const BookCard = ({ book }: BookCardProps) => {
           <Box
             height={220}
             display="flex"
+            flexDirection="column"
             alignItems="center"
             justifyContent="center"
             bgcolor="grey.100"
+            sx={{
+              background: 'linear-gradient(135deg, #e8e4df 0%, #f0ebe6 100%)',
+              color: 'primary.main',
+            }}
           >
-            <MenuBookIcon sx={{ fontSize: 64, color: 'grey.400' }} />
+            <Typography variant="h2" fontWeight={700} sx={{ opacity: 0.9 }}>
+              {initial}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
+              {book.author}
+            </Typography>
           </Box>
         )}
         <CardContent>

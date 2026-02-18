@@ -15,40 +15,30 @@ const RecentBooksTable = ({ books }: RecentBooksTableProps) => {
   }
 
   return (
-    <Table size="small">
+    <Table size="medium">
       <TableHead>
         <TableRow>
-          <TableCell>
-            <strong>Title</strong>
-          </TableCell>
-          <TableCell>
-            <strong>Author</strong>
-          </TableCell>
-          <TableCell>
-            <strong>Genre</strong>
-          </TableCell>
-          <TableCell>
-            <strong>Rating</strong>
-          </TableCell>
-          <TableCell>
-            <strong>Added</strong>
-          </TableCell>
+          <TableCell sx={{ py: 1.5, fontWeight: 700 }}>Title</TableCell>
+          <TableCell sx={{ py: 1.5, fontWeight: 700 }}>Author</TableCell>
+          <TableCell sx={{ py: 1.5, fontWeight: 700 }}>Genre</TableCell>
+          <TableCell sx={{ py: 1.5, fontWeight: 700 }}>Rating</TableCell>
+          <TableCell sx={{ py: 1.5, fontWeight: 700 }}>Added</TableCell>
         </TableRow>
       </TableHead>
       <TableBody>
         {books.map((book) => (
-          <TableRow key={book._id} hover>
-            <TableCell>
+          <TableRow key={book._id} hover sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+            <TableCell sx={{ py: 1.5 }}>
               <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: 200 }}>
                 {book.title}
               </Typography>
             </TableCell>
-            <TableCell>
+            <TableCell sx={{ py: 1.5 }}>
               <Typography variant="body2" noWrap sx={{ maxWidth: 140 }}>
                 {book.author}
               </Typography>
             </TableCell>
-            <TableCell>
+            <TableCell sx={{ py: 1.5 }}>
               {book.genre?.length ? (
                 <>
                   <Chip label={book.genre[0]} size="small" variant="outlined" color="primary" />
@@ -64,8 +54,10 @@ const RecentBooksTable = ({ books }: RecentBooksTableProps) => {
                 </Typography>
               )}
             </TableCell>
-            <TableCell>{book.rating != null ? book.rating.toFixed(1) : '—'}</TableCell>
-            <TableCell>{new Date(book.createdAt).toLocaleDateString()}</TableCell>
+            <TableCell sx={{ py: 1.5 }}>
+              {book.rating != null ? book.rating.toFixed(1) : '—'}
+            </TableCell>
+            <TableCell sx={{ py: 1.5 }}>{new Date(book.createdAt).toLocaleDateString()}</TableCell>
           </TableRow>
         ))}
       </TableBody>
