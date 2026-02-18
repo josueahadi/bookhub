@@ -8,7 +8,7 @@ import ErrorMessage from '@/components/common/ErrorMessage';
 
 const AdminInsightsPage = () => {
   const dispatch = useAppDispatch();
-  const { insights, loading, error } = useAppSelector((s) => s.books);
+  const { insights, insightsLoading, insightsError } = useAppSelector((s) => s.books);
 
   useEffect(() => {
     dispatch(fetchInsights());
@@ -20,10 +20,10 @@ const AdminInsightsPage = () => {
         Insights
       </Typography>
 
-      {loading && <LoadingSpinner />}
-      {error && <ErrorMessage message={error} />}
-      {!loading && !error && insights && <InsightsPanel insights={insights} />}
-      {!loading && !error && !insights && (
+      {insightsLoading && <LoadingSpinner />}
+      {insightsError && <ErrorMessage message={insightsError} />}
+      {!insightsLoading && !insightsError && insights && <InsightsPanel insights={insights} />}
+      {!insightsLoading && !insightsError && !insights && (
         <Typography color="text.secondary">No insights data available.</Typography>
       )}
     </Container>

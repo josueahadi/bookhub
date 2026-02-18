@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Box, Snackbar, Alert } from '@mui/material';
-import ProtectedRoute from '@/router/ProtectedRoute';
 import AdminRoute from '@/router/AdminRoute';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';

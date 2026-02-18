@@ -20,6 +20,8 @@ interface BooksState {
   limit: number;
   loading: boolean;
   error: string | null;
+  insightsLoading: boolean;
+  insightsError: string | null;
 }
 
 const initialState: BooksState = {
@@ -32,6 +34,8 @@ const initialState: BooksState = {
   limit: 12,
   loading: false,
   error: null,
+  insightsLoading: false,
+  insightsError: null,
 };
 
 export const fetchBooks = createAsyncThunk(
@@ -209,16 +213,16 @@ const booksSlice = createSlice({
     // fetchInsights
     builder
       .addCase(fetchInsights.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.insightsLoading = true;
+        state.insightsError = null;
       })
       .addCase(fetchInsights.fulfilled, (state, action) => {
-        state.loading = false;
+        state.insightsLoading = false;
         state.insights = action.payload as InsightsData;
       })
       .addCase(fetchInsights.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
+        state.insightsLoading = false;
+        state.insightsError = action.payload as string;
       });
   },
 });
