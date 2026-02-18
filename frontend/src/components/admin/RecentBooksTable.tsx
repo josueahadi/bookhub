@@ -49,14 +49,22 @@ const RecentBooksTable = ({ books }: RecentBooksTableProps) => {
               </Typography>
             </TableCell>
             <TableCell>
-              <Chip label={book.genre[0]} size="small" variant="outlined" color="primary" />
-              {book.genre.length > 1 && (
-                <Typography component="span" variant="caption" color="text.secondary" ml={0.5}>
-                  +{book.genre.length - 1}
+              {book.genre?.length ? (
+                <>
+                  <Chip label={book.genre[0]} size="small" variant="outlined" color="primary" />
+                  {book.genre.length > 1 && (
+                    <Typography component="span" variant="caption" color="text.secondary" ml={0.5}>
+                      +{book.genre.length - 1}
+                    </Typography>
+                  )}
+                </>
+              ) : (
+                <Typography variant="caption" color="text.secondary">
+                  —
                 </Typography>
               )}
             </TableCell>
-            <TableCell>{book.rating.toFixed(1)}</TableCell>
+            <TableCell>{book.rating != null ? book.rating.toFixed(1) : '—'}</TableCell>
             <TableCell>{new Date(book.createdAt).toLocaleDateString()}</TableCell>
           </TableRow>
         ))}

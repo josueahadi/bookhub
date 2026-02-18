@@ -4,7 +4,8 @@ import SearchBar from '@/components/filters/SearchBar';
 import GenreFilter from '@/components/filters/GenreFilter';
 import SortSelector from '@/components/filters/SortSelector';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { resetFilters, setFilterPanelOpen } from '@/store/slices/filterSlice';
+import { resetFilters } from '@/store/slices/filterSlice';
+import { setFilterPanelOpen } from '@/store/slices/uiSlice';
 
 const FilterContent = () => {
   const dispatch = useAppDispatch();

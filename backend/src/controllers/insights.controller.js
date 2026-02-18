@@ -6,16 +6,13 @@ const getInsights = async (req, res) => {
     Book.aggregate([{ $group: { _id: null, total: { $sum: '$readCount' } } }]),
 
     // Top 5 most-read books
-    Book.find().sort({ readCount: -1 }).limit(5).select('title author coverImage readCount'),
+    Book.find().sort({ readCount: -1 }).limit(5),
 
     // Bottom 5 least-read books (excluding unread books with 0 reads)
-    Book.find({ readCount: { $gt: 0 } })
-      .sort({ readCount: 1 })
-      .limit(5)
-      .select('title author coverImage readCount'),
+    Book.find({ readCount: { $gt: 0 } }).sort({ readCount: 1 }).limit(5),
 
     // 5 most recently added books
-    Book.find().sort({ createdAt: -1 }).limit(5).select('title author coverImage createdAt'),
+    Book.find().sort({ createdAt: -1 }).limit(5),
 
     // Read count per book
     Book.find().select('title readCount').sort({ readCount: -1 }),
