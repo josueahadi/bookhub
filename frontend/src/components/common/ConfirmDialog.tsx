@@ -15,6 +15,7 @@ interface ConfirmDialogProps {
   onCancel: () => void;
   confirmLabel?: string;
   cancelLabel?: string;
+  loading?: boolean;
 }
 
 const ConfirmDialog = ({
@@ -25,6 +26,7 @@ const ConfirmDialog = ({
   onCancel,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
+  loading = false,
 }: ConfirmDialogProps) => (
   <Dialog open={open} onClose={onCancel}>
     <DialogTitle>{title}</DialogTitle>
@@ -32,9 +34,11 @@ const ConfirmDialog = ({
       <DialogContentText>{message}</DialogContentText>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onCancel}>{cancelLabel}</Button>
-      <Button onClick={onConfirm} color="error" variant="contained">
-        {confirmLabel}
+      <Button onClick={onCancel} disabled={loading}>
+        {cancelLabel}
+      </Button>
+      <Button onClick={onConfirm} color="error" variant="contained" disabled={loading}>
+        {loading ? 'Deleting…' : confirmLabel}
       </Button>
     </DialogActions>
   </Dialog>
