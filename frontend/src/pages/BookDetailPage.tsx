@@ -48,7 +48,6 @@ const BookDetailPage = () => {
         await dispatch(updateBook({ id: book._id, data })).unwrap();
         dispatch(showSnackbar({ message: 'Book updated successfully.', severity: 'success' }));
         setEditOpen(false);
-        if (id) dispatch(fetchBookById(id));
       } catch (err: unknown) {
         const msg = typeof err === 'string' ? err : 'Failed to update book.';
         dispatch(showSnackbar({ message: msg, severity: 'error' }));
