@@ -1,18 +1,37 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Box, Button, Chip, Container, Divider, Grid, Rating, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  Container,
+  Divider,
+  Grid,
+  IconButton,
+  Rating,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import EditIcon from '@mui/icons-material/Edit';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { fetchBookById, clearSelectedBook } from '@/store/slices/booksSlice';
+import { fetchBookById, clearSelectedBook, updateBook } from '@/store/slices/booksSlice';
+import { showSnackbar } from '@/store/slices/uiSlice';
+import { useAuth } from '@/hooks/useAuth';
+import BookForm from '@/components/books/BookForm';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import ErrorMessage from '@/components/common/ErrorMessage';
+import type { BookFormData } from '@/types';
 
 const BookDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const { selectedBook: book, loading, error } = useAppSelector((s) => s.books);
+  const [editOpen, setEditOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (id) dispatch(fetchBookById(id));
@@ -20,6 +39,25 @@ const BookDetailPage = () => {
       dispatch(clearSelectedBook());
     };
   }, [id, dispatch]);
+
+  const handleEditSubmit = useCallback(
+    async (data: BookFormData) => {
+      if (!book) return;
+      setSaving(true);
+      try {
+        await dispatch(updateBook({ id: book._id, data })).unwrap();
+        dispatch(showSnackbar({ message: 'Book updated successfully.', severity: 'success' }));
+        setEditOpen(false);
+        if (id) dispatch(fetchBookById(id));
+      } catch (err: unknown) {
+        const msg = typeof err === 'string' ? err : 'Failed to update book.';
+        dispatch(showSnackbar({ message: msg, severity: 'error' }));
+      } finally {
+        setSaving(false);
+      }
+    },
+    [dispatch, book, id]
+  );
 
   if (loading) return <LoadingSpinner />;
   if (error)
@@ -32,9 +70,18 @@ const BookDetailPage = () => {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={{ mb: 3 }}>
-        Back
-      </Button>
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)}>
+          Back
+        </Button>
+        {isAdmin() && (
+          <Tooltip title="Edit book">
+            <IconButton color="primary" onClick={() => setEditOpen(true)}>
+              <EditIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
 
       <Grid container spacing={4}>
         {/* Cover */}
@@ -108,6 +155,16 @@ const BookDetailPage = () => {
           </Grid>
         </Grid>
       </Grid>
+
+      {isAdmin() && (
+        <BookForm
+          open={editOpen}
+          book={book}
+          onClose={() => setEditOpen(false)}
+          onSubmit={handleEditSubmit}
+          isLoading={saving}
+        />
+      )}
     </Container>
   );
 };

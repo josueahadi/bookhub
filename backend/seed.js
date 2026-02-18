@@ -1,7 +1,105 @@
 require('dotenv').config({ quiet: true });
 const mongoose = require('mongoose');
+const axios = require('axios');
 const User = require('./src/models/User');
 const Book = require('./src/models/Book');
+
+const WIKIPEDIA_API = 'https://en.wikipedia.org/api/rest_v1';
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const fetchWikipediaCoverImage = async (title, author) => {
+  const searchVariants = [title, `${title} (novel)`, `${title} (book)`, `${author} ${title}`];
+
+  for (const searchTerm of searchVariants) {
+    try {
+      const encodedTitle = encodeURIComponent(searchTerm);
+      const searchResponse = await axios.get(`${WIKIPEDIA_API}/page/summary/${encodedTitle}`, {
+        timeout: 5000,
+        headers: { 'User-Agent': 'BookHub-Seed-Script/1.0 (https://github.com/bookhub)' },
+      });
+
+      if (searchResponse.data?.thumbnail?.source) {
+        const imageUrl = searchResponse.data.thumbnail.source.replace(/\/\d+px-/, '/800px-');
+        console.log(`  ✓ Found cover image: ${imageUrl}`);
+        return imageUrl;
+      }
+
+      if (searchResponse.data?.originalimage?.source) {
+        console.log(`  ✓ Found original image: ${searchResponse.data.originalimage.source}`);
+        return searchResponse.data.originalimage.source;
+      }
+
+      if (searchResponse.data?.content_urls?.desktop?.page) {
+        console.log(`  → Found page but no image, trying page images...`);
+        const pageTitle = searchResponse.data.title;
+        try {
+          const imagesResponse = await axios.get(
+            `${WIKIPEDIA_API}/page/media-list/${encodeURIComponent(pageTitle)}`,
+            {
+              timeout: 5000,
+              headers: { 'User-Agent': 'BookHub-Seed-Script/1.0' },
+            }
+          );
+
+          const images = imagesResponse.data?.items || [];
+          const coverImage = images.find(
+            (img) =>
+              img.type === 'image' &&
+              (img.title?.toLowerCase().includes('cover') ||
+                img.title?.toLowerCase().includes('book') ||
+                img.title?.toLowerCase().includes('jacket'))
+          );
+
+          if (coverImage?.original?.source) {
+            console.log(`  ✓ Found cover image from media list: ${coverImage.original.source}`);
+            return coverImage.original.source;
+          }
+
+          if (images[0]?.original?.source) {
+            console.log(`  ✓ Found first image from media list: ${images[0].original.source}`);
+            return images[0].original.source;
+          }
+        } catch {
+          console.log(`  → Could not fetch page images`);
+        }
+      }
+    } catch (error) {
+      if (error.response?.status === 404) {
+        continue;
+      } else if (error.response?.status === 429) {
+        console.log(`  ⚠ Rate limited, waiting 2 seconds...`);
+        await delay(2000);
+        continue;
+      } else {
+        console.log(`  → Error with "${searchTerm}": ${error.message}`);
+        continue;
+      }
+    }
+  }
+
+  console.log(`  ✗ No cover image found for ${title}`);
+  return null;
+};
+
+const fetchBookCoverWithFallback = async (book, index, total) => {
+  console.log(`[${index + 1}/${total}] Processing: ${book.title} by ${book.author}`);
+
+  if (book.coverImage && book.coverImage.includes('wikimedia.org')) {
+    console.log(`  ✓ Already has Wikipedia image, skipping...`);
+    return book.coverImage;
+  }
+
+  const wikipediaImage = await fetchWikipediaCoverImage(book.title, book.author);
+
+  if (wikipediaImage) {
+    await delay(500);
+    return wikipediaImage;
+  }
+
+  console.log(`  → Using fallback image: ${book.coverImage || 'none'}`);
+  return book.coverImage || '';
+};
 
 const users = [
   {
@@ -79,7 +177,7 @@ const books = [
     genre: ['Fiction', 'Philosophy', 'Self-Help'],
     description:
       'A philosophical novel about a young Andalusian shepherd on a journey to find treasure.',
-    coverImage: 'https://covers.openlibrary.org/b/id/8091016-L.jpg',
+    coverImage: 'https://cdn.waterstones.com/bookjackets/large/9780/7225/9780722532935.jpg',
     publishedDate: new Date('1988-01-01'),
     rating: 4.3,
     readCount: 275,
@@ -135,7 +233,7 @@ const books = [
     genre: ['Mystery', 'Thriller', 'Fiction'],
     description:
       'A murder in the Louvre Museum leads to a battle between the Priory of Sion and Opus Dei.',
-    coverImage: 'https://covers.openlibrary.org/b/id/8431418-L.jpg',
+    coverImage: 'https://upload.wikimedia.org/wikipedia/en/6/6b/DaVinciCode.jpg',
     publishedDate: new Date('2003-03-18'),
     rating: 3.9,
     readCount: 215,
@@ -309,9 +407,20 @@ const seed = async () => {
   await User.create(users);
   console.log('Seeded 2 users: admin@bookhub.com / admin123 | user@bookhub.com / user123');
 
+  // Fetch Wikipedia cover images for books
+  console.log('\n📚 Fetching book cover images from Wikipedia...\n');
+  const booksWithCovers = await Promise.all(
+    books.map(async (book, index) => {
+      const coverImage = await fetchBookCoverWithFallback(book, index, books.length);
+      return { ...book, coverImage };
+    })
+  );
+
+  console.log('\nSeeding books with updated cover images...\n');
+
   // Seed books
-  await Book.insertMany(books);
-  console.log('Seeded 20 books.');
+  await Book.insertMany(booksWithCovers);
+  console.log(`\nSeeded ${booksWithCovers.length} books with Wikipedia cover images.`);
 
   await mongoose.disconnect();
   console.log('Done. Database seeded successfully.');

@@ -66,7 +66,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
                   {!collapsed && (
                     <ListItemText
                       primary={label}
-                      primaryTypographyProps={{ fontWeight: isActive ? 600 : 400 }}
+                      slotProps={{ primary: { fontWeight: isActive ? 600 : 400 } }}
                     />
                   )}
                 </ListItemButton>

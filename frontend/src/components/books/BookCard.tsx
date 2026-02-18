@@ -37,7 +37,7 @@ const BookCard = ({ book }: BookCardProps) => {
             height="220"
             image={book.coverImage}
             alt={book.title}
-            sx={{ objectFit: 'cover' }}
+            sx={{ objectFit: 'fit-content', objectPosition: 'top' }}
           />
         ) : (
           <Box
