@@ -31,10 +31,7 @@ const FilterContent = () => {
 
 const FilterPanel = () => {
   const dispatch = useAppDispatch();
-  const isOpen = useAppSelector((s) => s.filter.selectedGenres);
   const isMobileOpen = useAppSelector((s) => s.ui.isFilterPanelOpen);
-
-  void isOpen;
 
   return (
     <>
