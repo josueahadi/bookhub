@@ -1,0 +1,115 @@
+const Book = require('../models/Book');
+
+const getAllBooks = async (req, res) => {
+  const {
+    page = 1,
+    limit = 12,
+    search,
+    genre,
+    author,
+    sortBy = 'createdAt',
+    sortOrder = 'desc',
+    startDate,
+    endDate,
+    minRating,
+    maxRating,
+  } = req.query;
+
+  const query = {};
+
+  // Full-text search on title, author, description
+  if (search) {
+    query.$text = { $search: search };
+  }
+
+  // Genre filter (comma-separated: ?genre=Fiction,Drama)
+  if (genre) {
+    const genres = genre.split(',').map((g) => g.trim());
+    query.genre = { $in: genres };
+  }
+
+  // Author filter (case-insensitive partial match)
+  if (author) {
+    query.author = { $regex: author, $options: 'i' };
+  }
+
+  // Date range filter
+  if (startDate || endDate) {
+    query.publishedDate = {};
+    if (startDate) query.publishedDate.$gte = new Date(startDate);
+    if (endDate) query.publishedDate.$lte = new Date(endDate);
+  }
+
+  // Rating range filter
+  if (minRating || maxRating) {
+    query.rating = {};
+    if (minRating) query.rating.$gte = Number(minRating);
+    if (maxRating) query.rating.$lte = Number(maxRating);
+  }
+
+  const allowedSortFields = ['publishedDate', 'rating', 'readCount', 'createdAt', 'title'];
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
+  const sortDir = sortOrder === 'asc' ? 1 : -1;
+
+  const pageNum = Math.max(1, parseInt(page));
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [books, total] = await Promise.all([
+    Book.find(query).sort({ [sortField]: sortDir }).skip(skip).limit(limitNum),
+    Book.countDocuments(query),
+  ]);
+
+  res.json({
+    data: books,
+    page: pageNum,
+    limit: limitNum,
+    total,
+    totalPages: Math.ceil(total / limitNum),
+  });
+};
+
+const getBookById = async (req, res) => {
+  const book = await Book.findByIdAndUpdate(
+    req.params.id,
+    { $inc: { readCount: 1 } },
+    { new: true }
+  );
+
+  if (!book) {
+    return res.status(404).json({ message: 'Book not found.' });
+  }
+
+  res.json(book);
+};
+
+const createBook = async (req, res) => {
+  const book = await Book.create(req.body);
+  res.status(201).json(book);
+};
+
+const updateBook = async (req, res) => {
+  const book = await Book.findByIdAndUpdate(
+    req.params.id,
+    { ...req.body, updatedAt: Date.now() },
+    { new: true, runValidators: true }
+  );
+
+  if (!book) {
+    return res.status(404).json({ message: 'Book not found.' });
+  }
+
+  res.json(book);
+};
+
+const deleteBook = async (req, res) => {
+  const book = await Book.findByIdAndDelete(req.params.id);
+
+  if (!book) {
+    return res.status(404).json({ message: 'Book not found.' });
+  }
+
+  res.json({ message: 'Book deleted successfully.' });
+};
+
+module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };
