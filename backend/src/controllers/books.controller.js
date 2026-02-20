@@ -47,10 +47,13 @@ const getAllBooks = async (req, res) => {
     if (maxRating) query.rating.$lte = Number(maxRating);
   }
 
+  // Whitelist allowed sort fields to prevent NoSQL injection via arbitrary field names
   const allowedSortFields = ['publishedDate', 'rating', 'readCount', 'createdAt', 'title'];
   const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
+  // MongoDB sort direction: 1 = ascending, -1 = descending
   const sortDir = sortOrder === 'asc' ? 1 : -1;
 
+  // Clamp page to minimum 1; clamp limit between 1 and 50 to prevent abuse
   const pageNum = Math.max(1, parseInt(page));
   const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
   const skip = (pageNum - 1) * limitNum;

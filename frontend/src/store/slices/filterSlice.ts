@@ -34,6 +34,7 @@ const filterSlice = createSlice({
   reducers: {
     setSearchQuery(state, action: PayloadAction<string>) {
       state.searchQuery = action.payload;
+      // Reset to page 1 whenever filters change so results aren't stale
       state.page = 1;
     },
     toggleGenre(state, action: PayloadAction<string>) {

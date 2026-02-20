@@ -1,76 +1,191 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/cXojXncM)
-[![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=22691301)
-Book Hub: A React Discovery App (Summative Project)
+# Book Hub
 
-This project aims to build a web application, Book Hub, for discovering books using React with TypeScript and Vite for the frontend and a backend API (JavaScript or Python) to manage book data.
+A full-stack book discovery web application built with React, TypeScript, and Node.js. Users can browse, search, and filter books by genre, author, rating, and more. Admins can manage the book catalogue and view read-count insights.
 
-## Project Goals
+**Live demo:** https://bookhub-eta-eight.vercel.app
+**API:** https://bookhub-d4ad.onrender.com/api
 
-- Develop a user-friendly interface for browsing books.
-- Implement functionalities for filtering and searching books by genre, author, publication date, etc.
-- Utilize React and TypeScript to build a responsive and interactive frontend.
-- Design a backend API to handle book data storage and retrieval.
-- Integrate the frontend and backend for a seamless user experience.
+---
 
-## Technical Specifications
+## Features
 
-### Frontend (React with TypeScript):
+### Public
+- Browse books with cover images, ratings, and genres
+- Full-text search across title, author, and description
+- Filter by genre (multi-select), rating range, and publication date
+- Sort by newest, rating, most read, or title
+- Paginated results (12 per page)
+- Book detail page with all metadata
 
-- Implement components for displaying book listings, individual book details, and filtering options.
-- Utilize TypeScript for type safety and improved code maintainability.
-- Design a responsive layout that adapts to different screen sizes.
-- Integrate state management for filtering and user interactions.
-- Implement functionalities like the search bar, genre filters, and sorting by various criteria (date, rating).
-- Consider using a UI library like Material-UI or Bootstrap for a polished look.
-- Handle user interactions for potential future functionalities like user accounts and book ratings.
-- Authentication: Implement user authentication strictly using React Context (for login, logout, and protected routes).
-- Filtering State: Manage all filtering and search logic strictly using React Redux.
-- Implement an admin dashboard accessible only to users with an admin role (admin routes must be protected using React Context). The admin dashboard must allow admins to:
-  - Create, update, and delete books
-  - View book insights including:
-    - Read count per book
-    - Total number of reads across all books
-    - Top 5 most-read books
-    - Bottom 5 least-read books (worst-performing books)
-    - Recently added books
+### Authenticated users
+- Register and log in with JWT-based auth
+- Session persists across page refreshes (token stored in localStorage)
+- Auth state managed via React Context
 
-### Backend (JavaScript or Python)
+### Admin
+- Protected admin dashboard (`/admin`)
+- Create, edit, and delete books via modal form
+- Insights dashboard: total reads, top 5 / bottom 5 books, recently added
 
-- Design and build a RESTful API to manage book data (CRUD operations: Create, Read, Update, Delete).
-- Choose Node.js (JavaScript) or a Python framework like Django, Fast API or Flask for the backend.
-- Use a Database (e.g., MongoDB, PostgreSQL) to store book information.
-- Design API endpoints for fetching book listings, individual book details, and handling filter requests.
-- Implement proper authentication and authorization mechanisms.
-- Implement admin-protected endpoints to support book management (Create, Update, Delete) and book insights (read count per book, total reads, most-read books, least-read books, and recently added books).
-  
-## Assessment Criteria
+---
 
-### React Skills (70%):
+## Tech Stack
 
-- Effective use of React components and lifecycle methods.
-- Implementation of state management for filtering and user interactions.
-- Utilization of TypeScript for type safety and code maintainability.
-- Design of a responsive and user-friendly UI.
-- Integration of search and filter functionalities for books.
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite |
+| UI | Material UI v7 |
+| State | Redux Toolkit (filters), React Context (auth) |
+| Routing | React Router DOM v7 |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB (Mongoose) |
+| Auth | JWT + bcrypt |
 
-### Backend Development (20%):
+---
 
-- Design and implementation of a RESTful API using Node.js or a Python framework.
-- Connection to a chosen database for book data storage.
-- Implementation of API endpoints for fetching and filtering book data.
-- Proper handling of data requests and responses.
+## Project Structure
 
-### Project Completion and Functionality (10%):
+```
+/
+├── frontend/          # React + TypeScript app
+│   ├── src/
+│   │   ├── api/       # Axios instance + API call functions
+│   │   ├── components/# Reusable UI components
+│   │   ├── context/   # Auth context + provider
+│   │   ├── hooks/     # useAuth, useDebounce
+│   │   ├── pages/     # Page-level components
+│   │   ├── router/    # AppRouter, AdminRoute, ProtectedRoute
+│   │   ├── store/     # Redux store + slices (books, filter, ui)
+│   │   └── types/     # Shared TypeScript types
+│   └── vercel.json    # Vercel SPA rewrite rule
+│
+└── backend/           # Node.js + Express API
+    ├── src/
+    │   ├── controllers/  # books, auth, insights
+    │   ├── middleware/    # auth, admin, errorHandler
+    │   ├── models/        # Book, User (Mongoose schemas)
+    │   └── routes/        # auth.routes, books.routes
+    ├── server.js
+    └── seed.js            # Seeds 1 admin + 1 user + 40 books
+```
 
-- Overall project functionality and meeting project goals.
-- Documentation of code and functionalities.
-- Error handling and user experience considerations.
+---
 
-## Additional Considerations:
+## Local Setup
 
-- Implement pagination for displaying large sets of book listings.
-- Deploy the application to a hosting platform for accessibility.
+### Prerequisites
+- Node.js 18+
+- MongoDB Atlas account (or local MongoDB)
 
-## Submission
+### 1. Clone the repo
 
-This work will be submitted with a URL of well-documented GitHub Repositories / Repository (in case you put the frontend and backend under one repo).
+```bash
+git clone https://github.com/josueahadi/bookhub.git
+cd bookhub
+```
+
+### 2. Backend
+
+```bash
+cd backend
+cp .env.example .env   # fill in your values (see below)
+npm install
+npm run seed           # optional: populate the database
+npm run dev            # starts on http://localhost:8000
+```
+
+**Backend `.env`**
+
+```
+PORT=8000
+MONGO_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/bookhub
+JWT_SECRET=your_secret_here
+JWT_EXPIRES_IN=7d
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+```
+
+### 3. Frontend
+
+```bash
+cd frontend
+cp .env.example .env   # fill in your values
+npm install
+npm run dev            # starts on http://localhost:5173
+```
+
+**Frontend `.env`**
+
+```
+VITE_API_BASE_URL=http://localhost:8000/api
+```
+
+### Seed credentials
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@bookhub.com | admin123 |
+| User | user@bookhub.com | user123 |
+
+---
+
+## API Reference
+
+Base URL: `/api`
+
+### Auth
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/auth/register` | None | Register a new user |
+| POST | `/auth/login` | None | Login, returns JWT |
+| GET | `/auth/me` | Bearer token | Get current user |
+
+### Books
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/books` | None | List books (see filters below) |
+| GET | `/books/:id` | None | Get book by ID (increments readCount) |
+| POST | `/books` | Admin | Create a book |
+| PUT | `/books/:id` | Admin | Update a book |
+| DELETE | `/books/:id` | Admin | Delete a book |
+| GET | `/books/insights` | Admin | Read count insights |
+
+#### GET `/books` query parameters
+
+| Param | Type | Example | Description |
+|---|---|---|---|
+| `search` | string | `harry` | Full-text search (title, author, description) |
+| `genre` | string | `Fiction,Drama` | Comma-separated genres |
+| `author` | string | `Orwell` | Partial, case-insensitive match |
+| `sortBy` | string | `rating` | `publishedDate`, `rating`, `readCount`, `createdAt`, `title` |
+| `sortOrder` | string | `asc` | `asc` or `desc` |
+| `page` | number | `2` | Page number (default: 1) |
+| `limit` | number | `12` | Results per page (max: 50, default: 12) |
+| `minRating` | number | `3.5` | Minimum rating filter |
+| `maxRating` | number | `5` | Maximum rating filter |
+| `startDate` | string | `2000-01-01` | Published after date |
+| `endDate` | string | `2023-12-31` | Published before date |
+
+#### GET `/books/insights` response
+
+```json
+{
+  "totalReads": 12430,
+  "top5MostRead": [...],
+  "bottom5LeastRead": [...],
+  "recentlyAdded": [...],
+  "readCountPerBook": [...]
+}
+```
+
+---
+
+## Deployment
+
+| Service | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |

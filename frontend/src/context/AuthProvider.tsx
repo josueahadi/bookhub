@@ -6,11 +6,15 @@ import type { User, AuthTokenPayload } from '@/types';
 
 const TOKEN_KEY = 'bookhub_token';
 
+// Reads the JWT from localStorage, validates it hasn't expired, and
+// reconstructs a User object from the token payload. Returns null if
+// the token is missing, malformed, or expired (and cleans up storage).
 const getStoredUser = (): { user: User; token: string } | null => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) return null;
   try {
     const payload = jwtDecode<AuthTokenPayload>(token);
+    // JWT exp is in seconds; Date.now() is in milliseconds — multiply to compare
     if (payload.exp * 1000 < Date.now()) {
       localStorage.removeItem(TOKEN_KEY);
       return null;
@@ -18,12 +22,14 @@ const getStoredUser = (): { user: User; token: string } | null => {
     const user: User = { _id: payload.id, name: '', email: payload.email, role: payload.role };
     return { user, token };
   } catch {
+    // Token is malformed — remove it to avoid a broken auth state
     localStorage.removeItem(TOKEN_KEY);
     return null;
   }
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  // Lazy initializers: getStoredUser() runs once on mount, not on every render
   const [user, setUser] = useState<User | null>(() => getStoredUser()?.user ?? null);
   const [token, setToken] = useState<string | null>(() => getStoredUser()?.token ?? null);
   const [isLoading, setIsLoading] = useState(false);
